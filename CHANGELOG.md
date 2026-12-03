@@ -11,7 +11,9 @@ First release.
 - Checks the room first, from the live package index. Base system + 100 MB is recommended; with less, the app shows a warning but still allows the install.
 
 **App**
-- Two tabs: Overview (state, room check, switches) and Log, a scrollable journal of every action with the time: the install, the switches, the removal step by step, the boot.
+- Three tabs: Overview (state, room check, switches), Packages and Log.
+- Packages: what Entware is, links that open in the TV's browser (entware.net, the package list, the wiki), and what is on this TV: installed and available counts, the room Entware takes, every installed package with its version and description.
+- Log: a scrollable journal of every action with the time: the install, the switches, the removal step by step, the boot.
 - In English, driven by the remote.
 
 **Boot**

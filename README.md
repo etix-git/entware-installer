@@ -16,7 +16,7 @@ This is an unofficial project. It is not made by, endorsed by or affiliated with
 
 Install **Entware Installer** from Homebrew Channel, or install the ipk from the [releases](../../releases) yourself. Open the app and press **Install Entware**.
 
-The app has two tabs. **Overview** shows the state, the room check and the switches. **Log** is a journal of everything the app does, each line with the time: the install as it runs (with the output of Entware's installer), every switch, the removal (which services and processes were stopped, what was unmounted and deleted, what was kept) and what happened at boot. Scroll it with Up/Down, or a page at a time with Channel +/−. It lives in `/tmp/entware-webos.log`, so a reboot clears it. **Refresh**, at the bottom right, reads the state again and shows when it last did.
+The app has three tabs. **Overview** shows the state, the room check and the switches. **Packages** says what Entware is, with links that open in the TV's browser (entware.net, the full package list for your architecture, the Entware wiki), and shows what is on this TV: how many packages are installed and how many you asked for yourself, how many the repository offers, how much room Entware takes, and every installed package with its version and description. It only reads opkg's own files; packages are installed over ssh. **Log** is a journal of everything the app does, each line with the time: the install as it runs (with the output of Entware's installer), every switch, the removal (which services and processes were stopped, what was unmounted and deleted, what was kept) and what happened at boot. Scroll it with Up/Down, or a page at a time with Channel +/−. It lives in `/tmp/entware-webos.log`, so a reboot clears it. **Refresh**, at the bottom right, reads the state again and shows when it last did.
 
 Before installing, the app works out how much room Entware's base system needs. It reads the current package index, so the figure follows the feed. Then it compares that with the free space on the target:
 
@@ -105,6 +105,8 @@ sh $S status              # key=value
 sh $S space               # room needed / recommended / free
 sh $S install             # in the background; follow it with: sh $S log
 sh $S log 100             # the journal's last 100 lines
+sh $S packages            # counts, and the installed packages (tab-separated)
+sh $S open https://entware.net/   # a page in the TV's browser
 sh $S set opkg off        # keep the system's opkg; Entware's stays as epkg
 sh $S set motd on
 sh $S stop | start

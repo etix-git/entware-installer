@@ -56,7 +56,7 @@ new_tv() {
     export EW_PREFIX=$R FEED=http://fake.feed FAKE_FEED_DIR=$F FAKE_MOUNTS=$R/.mounts \
         FAKE_DF_ASKED=$R/.df FAKE_RC_LOG=$R/.rc FAKE_DF_FREE=999999 FAKE_NET=1 FAKE_UMOUNT_FAIL=0 \
         GONE_WAIT=0 EW_SH="$SH" PROC_DIR=$R/proc ETC_OPKG_CONF=$R/etc/opkg/opkg.conf \
-        EW_KILL=fakekill FAKE_KILL_LOG=$R/.kill
+        EW_KILL=fakekill FAKE_KILL_LOG=$R/.kill FAKE_LUNA_LOG=$R/.luna
     unset FAKE_SLEEP_HOOK FAKE_SLEEP_REAL FAKE_KILL_STUBBORN
     mkdir -p "$R/proc" "$R/etc/opkg"
     echo 'src/gz system http://example.invalid/feed' > "$ETC_OPKG_CONF"
@@ -293,6 +293,54 @@ ew stop > /dev/null
 s=$(login)
 eq "not mounted: PATH untouched" /usr/bin:/bin "$(val "$s" PATH)"
 eq "not mounted: no alias" none "$(val "$s" opkg)"
+
+# --- packages -------------------------------------------------------------------------------------
+
+new_tv packages
+s=$(ew packages)
+eq "packages: not installed" not_installed "$(val "$s" pk_state)"
+install_wait > /dev/null
+E=$R/media/entware/opt
+mkdir -p "$E/var/opkg-lists" "$E/lib/opkg"
+gzip -c "$FIXTURES/Packages" > "$E/var/opkg-lists/entware"
+cat > "$E/lib/opkg/status" << 'EOF'
+Package: libc
+Version: 2.27-11
+Status: install ok installed
+Architecture: armv7-3.2
+
+Package: opkg
+Version: 2024.10.16~38eccbb1-1
+Status: install user installed
+Architecture: armv7-3.2
+
+Package: gone
+Version: 1.0-1
+Status: deinstall ok not-installed
+Architecture: armv7-3.2
+EOF
+s=$(ew packages)
+eq "packages: ok" ok "$(val "$s" pk_state)"
+eq "packages: arch" armv7sf-k3.2 "$(val "$s" arch)"
+eq "packages: available counted from the gzipped list" 20 "$(val "$s" pk_available)"
+eq "packages: installed (not the removed one)" 2 "$(val "$s" pk_installed)"
+eq "packages: asked for by the user" 1 "$(val "$s" pk_user)"
+check "packages: opkg line" sh -c "printf '%s\n' \"\$1\" | grep -q '^pkg=opkg	2024.10.16~38eccbb1-1	1	'" _ "$s"
+check "packages: description from the list" sh -c "printf '%s\n' \"\$1\" | grep '^pkg=libc	' | grep -q 'C library'" _ "$s"
+check "packages: list time" sh -c "[ -n \"\$(printf '%s\n' \"\$1\" | sed -n 's/^pk_lists_time=//p')\" ]" _ "$s"
+check "packages: size" sh -c "[ -n \"\$(printf '%s\n' \"\$1\" | sed -n 's/^pk_size_kb=//p')\" ]" _ "$s"
+cp "$FIXTURES/Packages" "$E/var/opkg-lists/entware"
+eq "packages: a plain list works too" 20 "$(val "$(ew packages)" pk_available)"
+ew stop > /dev/null
+eq "packages: not mounted" not_mounted "$(val "$(ew packages)" pk_state)"
+
+s=$(ew open "https://entware.net/")
+eq "open: result" opened "$(val "$s" result)"
+check "open: the browser launched with the address" contains '"target":"https://entware.net/"' "$R/.luna"
+s=$(ew open "javascript:alert(1)")
+check "open: only http(s)" sh -c "printf '%s\n' \"\$1\" | grep -q '^error='" _ "$s"
+s=$(ew open 'https://x/"}')
+check "open: no quotes" sh -c "printf '%s\n' \"\$1\" | grep -q '^error='" _ "$s"
 
 # --- start, stop, uninstall -----------------------------------------------------------------------
 

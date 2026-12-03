@@ -10,6 +10,8 @@
 #   entware-webos.sh start | stop           rc.unslung start/stop + mount/umount /opt
 #   entware-webos.sh set opkg|motd on|off   shell options (next login)
 #   entware-webos.sh uninstall [--purge]    stop, disable, remove our files (--purge: and Entware)
+#   entware-webos.sh packages               counts, and every installed package (the Packages tab)
+#   entware-webos.sh open <http(s)://…>     open a page in the TV's browser
 #   entware-webos.sh log [N]                the journal's last N lines: every action, the install and
 #                                           the boot, each line with the time
 #   entware-webos.sh boot                   what the init.d link runs (no arguments there)
@@ -431,6 +433,64 @@ cmd_space() {
     say "space_path=$(existing_parent "$(root_dir)")"
 }
 
+# --- packages ------------------------------------------------------------------------------------
+# What the Packages tab shows, read from opkg's own files (opkg itself is not run): the package lists
+# that "opkg update" fetched (plain or gzipped) and the status file of what is installed.
+
+opkg_status_file() {
+    for f in "$OPT/lib/opkg/status" "$OPT/var/lib/opkg/status"; do
+        [ -f "$f" ] && { say "$f"; return 0; }
+    done
+    return 1
+}
+
+cat_list() { if gunzip -t "$1" 2> /dev/null; then gunzip -c "$1"; else cat "$1"; fi; }
+
+cmd_packages() {
+    say "arch=$(arch)"
+    if ! installed; then say "pk_state=not_installed"; return 0; fi
+    if ! is_mounted; then say "pk_state=not_mounted"; return 0; fi
+    say "pk_state=ok"
+    r=$(root_dir)
+    say "pk_size_kb=$(du -sk "$r/opt" 2> /dev/null | awk '{ print $1 }')"
+    say "pk_free_kb=$(free_kb "$r")"
+    newest=$(ls -t "$OPT"/var/opkg-lists/* 2> /dev/null | head -n 1)
+    [ -n "$newest" ] && say "pk_lists_time=$(date -r "$newest" '+%Y-%m-%d %H:%M' 2> /dev/null)"
+    st=$(opkg_status_file) || st=/dev/null
+    # One pass: the lists give the descriptions and the count of what is available; then the status
+    # file gives what is installed: "pkg=<name> TAB <version> TAB <1: you asked for it> TAB <description>".
+    {
+        for l in "$OPT"/var/opkg-lists/*; do [ -f "$l" ] && cat_list "$l"; done
+        echo '@@status@@'
+        cat "$st"
+    } | awk '
+        function flush() {
+            if (p != "" && ok) { n++; nu += u; printf "pkg=%s\t%s\t%d\t%s\n", p, v, u, desc[p] }
+            p = ""; v = ""; u = 0; ok = 0
+        }
+        $0 == "@@status@@" { s = 1; p = ""; next }
+        !s && /^Package: / { p = $2; if (!(p in seen)) { seen[p] = 1; avail++ } next }
+        !s && /^Description: / { if (!(p in desc)) desc[p] = substr($0, 14); next }
+        s && /^Package: / { flush(); p = $2; next }
+        s && /^Version: / { v = $2; next }
+        s && /^Status: / { u = ($3 == "user"); ok = ($NF == "installed"); next }
+        END {
+            if (s) flush()
+            if (avail) printf "pk_available=%d\n", avail
+            printf "pk_installed=%d\npk_user=%d\n", n, nu
+        }'
+}
+
+# The TV's browser, for the app's links when the app may not launch it itself.
+cmd_open() {
+    case "${1:-}" in http://?* | https://?*) ;; *) fail "open http(s)://…" ;; esac
+    case "$1" in *[\"\\\ \'\`\$]*) fail "unsupported characters in the address" ;; esac
+    luna-send -n 1 luna://com.webos.applicationManager/launch \
+        "{\"id\":\"com.webos.app.browser\",\"params\":{\"target\":\"$1\"}}" > /dev/null 2>&1 ||
+        fail "could not open the browser"
+    say "result=opened"
+}
+
 # --- commands ------------------------------------------------------------------------------------
 
 cmd_status() {
@@ -648,7 +708,9 @@ case "$cmd" in
     stop) do_stop ;;
     set) cmd_set "$@" ;;
     uninstall) cmd_uninstall "$@" ;;
+    packages) cmd_packages ;;
+    open) cmd_open "$@" ;;
     log) [ -f "$LOG" ] && tail -n "${1:-40}" "$LOG" ;;
-    *) fail "usage: $(basename "$0") status|space|install [--arch A]|enable|disable|start|stop|set opkg|motd on|off|uninstall [--purge]|log" ;;
+    *) fail "usage: $(basename "$0") status|space|install [--arch A]|enable|disable|start|stop|set opkg|motd on|off|uninstall [--purge]|packages|open URL|log [N]" ;;
 esac
 exit 0

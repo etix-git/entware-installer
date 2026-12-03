@@ -1,4 +1,4 @@
-/* Entware Installer: the app's screen, with an Overview tab and a Log tab.
+/* Entware Installer: the app's screen, with Overview, Packages and Log tabs.
    Everything that touches the TV is scripts/entware-webos.sh, run as root through Homebrew
    Channel's exec. The script answers in key=value lines that start with "ew=1"; an answer without
    that line means the shell never ran it: no root, or no Homebrew Channel. */
@@ -13,11 +13,16 @@
   var REFRESH_MIN_MS = 400;   // the "Refreshing…" state stays this long, so a press is always seen
   var LOG_LINES = 400;
   var LOG_STEP = 84;          // px per Up/Down in the log: three lines
+  var APP_MANAGER_LAUNCH = 'luna://com.webos.applicationManager/launch';
+  var BROWSER_ID = 'com.webos.app.browser';
+  var TABS = ['overview', 'packages', 'log'];
+  var SCROLLERS = { log: 'log', pkglist: 'pkglist' };   // focusable rows that scroll with Up/Down
 
   var T = {
     status: 'Status',
     tabOverview: 'Overview',
     tabLog: 'Log',
+    tabPackages: 'Packages',
     root: 'Root',
     rootYes: 'yes, through Homebrew Channel',
     noRoot: 'No root',
@@ -79,6 +84,38 @@
     purged: 'Entware is removed from this TV',
     doneOk: 'Done',
 
+    // The Packages tab. Its first lines quote Entware's own description (github.com/Entware/Entware
+    // and entware.net).
+    pkChip: 'Ultimate repo for embedded devices',
+    pkAbout: 'A software repository for network attached storages, routers and other embedded devices.',
+    pkMerged: 'Entware-ng and Entware-ng-3x merged into Entware. Source: https://github.com/Entware/Entware',
+    pkHow: 'Install over ssh: opkg update, then opkg install name. The build system is GPL-2.0; each '
+      + 'package has its own licence.',
+    pkLinks: 'Links',
+    linkSite: 'entware.net',
+    linkSiteSub: 'news and changelogs',
+    linkList: 'Package list',
+    linkListSub: 'every package for {arch}',
+    linkWiki: 'Entware wiki',
+    linkWikiSub: 'guides and answers',
+    open: 'Open',
+    opening: 'Opening {url} in the browser…',
+    openFailed: 'Could not open the browser',
+    pkOnTv: 'On this TV',
+    pkInstalled: 'Installed',
+    pkByYou: '{n} installed by you',
+    pkAvailable: 'Available',
+    pkListFrom: 'list from {time}',
+    pkNoListShort: 'run opkg update',
+    pkSize: 'Entware takes',
+    pkFree: '{free} MB free',
+    pkInstalledList: 'Installed packages',
+    pkYou: 'you',
+    pkLoading: 'Reading the package lists…',
+    pkNotInstalled: 'Entware is not installed yet: install it on the Overview tab.',
+    pkNotMounted: 'Entware is not mounted: turn on “Mounted now” on the Overview tab.',
+    pkNoLists: 'No package lists yet, so no descriptions: run opkg update over ssh.',
+
     keySelect: 'Select', keyTabs: 'Tabs', keyOk: 'Apply', keyBack: 'Back / close',
 
     needRoot: 'Root privileges required (Homebrew Channel)',
@@ -133,6 +170,31 @@
     bridge.call(HBCHANNEL_EXEC, JSON.stringify({ command: 'sh ' + shellQuote(SCRIPT) + ' ' + args }));
   }
 
+  /* luna(uri, params, cb): a plain Luna call as the app; cb(answer) or cb(null). */
+  function luna(uri, params, cb) {
+    if (typeof window.PalmServiceBridge === 'undefined') { cb(null); return; }
+    var bridge = new window.PalmServiceBridge();
+    pending.push(bridge);
+    bridge.onservicecallback = function (payload) {
+      pending.splice(pending.indexOf(bridge), 1);
+      var res = null;
+      try { res = JSON.parse(payload); } catch (e) { /* no answer */ }
+      cb(res);
+    };
+    bridge.call(uri, JSON.stringify(params));
+  }
+
+  /* A page in the TV's browser: launched as the app, else through the script (as root). */
+  function openUrl(url) {
+    toast(t('opening', { url: url }));
+    luna(APP_MANAGER_LAUNCH, { id: BROWSER_ID, params: { target: url } }, function (res) {
+      if (res && res.returnValue) return;
+      run('open ' + shellQuote(url), function (map) {
+        if (!map || map.error) toast(t('openFailed'), true);
+      });
+    });
+  }
+
   /* ----------------------------------------------------------------- state -- */
 
   var st = {
@@ -140,6 +202,7 @@
     status: {},
     space: null,        // the space command's answer, or 'checking'
     log: '',
+    pk: null,           // the packages command's answer, with .list; or 'loading'
     busy: false,        // an action is on its way
     refreshing: false,  // Refresh was pressed and has not finished
     updated: null,      // when the status was last read
@@ -163,7 +226,9 @@
       var s = st.status;
       if (s.installed === '0' && s.opt_dir === '1' && !st.space && s.job !== 'running') checkSpace();
       if (s.job === 'running') schedulePoll();
-      if (st.tab === 'log' || s.job === 'running' || s.job === 'failed') {
+      if (st.tab === 'packages') {
+        readPackages(cb);
+      } else if (st.tab === 'log' || s.job === 'running' || s.job === 'failed') {
         readLog(cb);
       } else {
         render();
@@ -183,6 +248,29 @@
   function readLog(cb) {
     run('log ' + LOG_LINES, function (map, text) {
       if (map) st.log = text;
+      render();
+      if (cb) cb();
+    });
+  }
+
+  /* "pkg=" lines: name TAB version TAB 1 when the user asked for it TAB description. */
+  function readPackages(cb) {
+    if (!st.pk) st.pk = 'loading';
+    run('packages', function (map, text) {
+      if (map) {
+        map.list = [];
+        text.split('\n').forEach(function (line) {
+          if (line.indexOf('pkg=') !== 0) return;
+          var f = line.slice(4).split('\t');
+          map.list.push({ name: f[0], version: f[1] || '', user: f[2] === '1', desc: f[3] || '' });
+        });
+        map.list.sort(function (a, b) {
+          return a.user !== b.user ? (a.user ? -1 : 1) : a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+        });
+        st.pk = map;
+      } else if (st.pk === 'loading') {
+        st.pk = null;
+      }
       render();
       if (cb) cb();
     });
@@ -306,7 +394,24 @@
     st.confirm = null;
     if (st.focus !== 'tabs') { st.focus = null; st.moved = false; }
     if (tab === 'log') { st.logToEnd = true; readLog(); }
+    if (tab === 'packages') readPackages();
     render();
+  }
+
+  function stepTab(step) {
+    var i = TABS.indexOf(st.tab) + step;
+    if (i >= 0 && i < TABS.length) setTab(TABS[i]);
+  }
+
+  /* The Packages tab's links: { id, label, sub, url } */
+  function links() {
+    var arch = (st.pk && st.pk.arch) || st.status.arch || 'armv7sf-k3.2';
+    return [
+      { id: 'link-site', label: t('linkSite'), sub: t('linkSiteSub'), url: 'https://entware.net/' },
+      { id: 'link-list', label: t('linkList'), sub: t('linkListSub', { arch: arch }),
+        url: 'http://bin.entware.net/' + arch + '/Packages.html' },
+      { id: 'link-wiki', label: t('linkWiki'), sub: t('linkWikiSub'), url: 'https://github.com/Entware/Entware/wiki' }
+    ];
   }
 
   /* ---------------------------------------------------------------- render -- */
@@ -331,7 +436,7 @@
   function renderTabs() {
     var nav = $('tabs');
     nav.innerHTML = '';
-    [['overview', t('tabOverview')], ['log', t('tabLog')]].forEach(function (tab) {
+    [['overview', t('tabOverview')], ['packages', t('tabPackages')], ['log', t('tabLog')]].forEach(function (tab) {
       var node = el('div', 'tab' + (st.tab === tab[0] ? ' active' : '') +
         (st.tab === tab[0] && st.focus === 'tabs' ? ' focus' : ''), tab[1]);
       if (tab[0] === 'log' && st.status.job === 'running') node.appendChild(el('span', 'dot'));
@@ -481,6 +586,88 @@
     }
   }
 
+  function linkNode(l) {
+    var node = el('div', 'row link' + (st.focus === l.id ? ' focus' : ''));
+    var text = el('div', 'text');
+    var label = el('div', 'label', l.label);
+    label.appendChild(el('span', 'what', ' · ' + l.sub));
+    text.appendChild(label);
+    text.appendChild(el('div', 'url', l.url));
+    node.appendChild(text);
+    node.appendChild(el('span', 'open', t('open')));
+    node.addEventListener('mouseenter', function () { if (st.focus !== l.id) focusTo(l.id); });
+    node.addEventListener('click', function () { st.focus = l.id; st.moved = true; openUrl(l.url); });
+    return node;
+  }
+
+  function stat(box, label, value, sub) {
+    var tile = el('div', 'stat');
+    tile.appendChild(el('div', 'label', label));
+    tile.appendChild(el('div', 'value', value));
+    if (sub) tile.appendChild(el('div', 'sub', sub));
+    box.appendChild(tile);
+  }
+
+  var pkShown = null;
+
+  function renderPackages() {
+    var about = $('pkabout');
+    about.innerHTML = '';
+    var sec = el('section', 'section');
+    var h = el('h2', '', t('entware'));
+    h.appendChild(el('span', 'chip', t('pkChip')));
+    sec.appendChild(h);
+    sec.appendChild(el('p', 'lead', t('pkAbout')));
+    sec.appendChild(el('p', 'desc', t('pkMerged')));
+    sec.appendChild(el('p', 'desc', t('pkHow')));
+    about.appendChild(sec);
+    var lsec = el('section', 'section');
+    lsec.appendChild(el('h2', '', t('pkLinks')));
+    links().forEach(function (l) { lsec.appendChild(linkNode(l)); });
+    about.appendChild(lsec);
+
+    var head = $('pkhead');
+    head.innerHTML = '';
+    head.appendChild(el('h2', '', t('pkOnTv')));
+    var pk = st.pk;
+    var list = $('pkglist');
+    var ok = pk && pk !== 'loading' && pk.pk_state === 'ok';
+    list.hidden = !ok;
+    $('pklisthead').hidden = !ok;
+    if (!ok) {
+      var msg = !st.root ? t('descNoRoot') : !pk || pk === 'loading' ? t('pkLoading')
+        : pk.pk_state === 'not_installed' ? t('pkNotInstalled') : t('pkNotMounted');
+      head.appendChild(el('p', 'desc', msg));
+      pkShown = null;
+      return;
+    }
+    var tiles = el('div', 'stats');
+    stat(tiles, t('pkInstalled'), pk.pk_installed || '0', t('pkByYou', { n: pk.pk_user || '0' }));
+    stat(tiles, t('pkAvailable'), pk.pk_available || '?',
+      pk.pk_lists_time ? t('pkListFrom', { time: pk.pk_lists_time }) : t('pkNoListShort'));
+    stat(tiles, t('pkSize'), mb(pk.pk_size_kb) + ' MB', pk.pk_free_kb ? t('pkFree', { free: mb(pk.pk_free_kb) }) : '');
+    head.appendChild(tiles);
+    if (!pk.pk_available) head.appendChild(el('p', 'hint', t('pkNoLists')));
+
+    $('pklisthead').textContent = t('pkInstalledList') + ' (' + pk.list.length + ')';
+    list.className = st.focus === 'pkglist' ? 'focus' : '';
+    var key = JSON.stringify(pk.list);
+    if (pkShown !== key) {
+      list.innerHTML = '';
+      pk.list.forEach(function (p) {
+        var item = el('div', 'pkg');
+        var top = el('div', 'top');
+        top.appendChild(el('span', 'name', p.name));
+        top.appendChild(el('span', 'ver', p.version));
+        if (p.user) top.appendChild(el('span', 'chip ok', t('pkYou')));
+        item.appendChild(top);
+        if (p.desc) item.appendChild(el('div', 'sub', p.desc));
+        list.appendChild(item);
+      });
+      pkShown = key;
+    }
+  }
+
   /* The journal's lines: "HH:MM:SS text". Headers (==), errors and warnings stand out; the output
      of the programs it ran (indented) is dimmed. */
   function logLines(text) {
@@ -539,6 +726,9 @@
     rows = ['tabs'];
     if (st.tab === 'overview') {
       current.forEach(function (b) { if (!b.disabled) rows.push(b.id); });
+    } else if (st.tab === 'packages') {
+      links().forEach(function (l) { rows.push(l.id); });
+      if (st.pk && st.pk.pk_state === 'ok' && st.pk.list.length) rows.push('pkglist');
     } else {
       rows.push('log');
     }
@@ -552,15 +742,18 @@
     renderKeys();
 
     var onLog = st.tab === 'log';
-    $('overview').hidden = onLog;
+    var onPk = st.tab === 'packages';
+    $('overview').hidden = onLog || onPk;
+    $('packages').hidden = !onPk;
     $('logpane').hidden = !onLog;
-    $('content').className = onLog ? 'log-tab' : '';
+    $('content').className = onLog || onPk ? 'fixed-tab' : '';
     if (onLog) renderLog();
+    else if (onPk) renderPackages();
     else renderOverview();
     renderFooter();
 
-    if (!onLog) {
-      var f = document.querySelector('#overview .focus');
+    if (st.tab !== 'log') {
+      var f = document.querySelector(st.tab === 'overview' ? '#overview .focus' : '#pkabout .focus');
       if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
     }
   }
@@ -585,23 +778,30 @@
     if (next !== st.focus) focusTo(next);
   }
 
-  /* Up/Down on the log scroll it; at its top or end they move the focus on. */
-  function logKey(step) {
-    var pre = $('log');
-    var atTop = pre.scrollTop <= 0;
-    var atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 2;
+  /* Up/Down on a scrolling row (the log, the package list) scroll it; at its top or end they move
+     the focus on. */
+  function scrollKey(step) {
+    var box = $(SCROLLERS[st.focus]);
+    var atTop = box.scrollTop <= 0;
+    var atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
     if ((step < 0 && atTop) || (step > 0 && atEnd)) { move(step); return; }
-    pre.scrollTop += step * LOG_STEP;
+    box.scrollTop += step * LOG_STEP;
   }
 
-  function logPage(step) {
-    var pre = $('log');
-    pre.scrollTop += step * Math.round(pre.clientHeight * 0.9);
+  function pageKey(step) {
+    var id = SCROLLERS[st.focus] || (st.tab === 'log' ? 'log' : st.tab === 'packages' ? 'pkglist' : null);
+    if (!id) return;
+    var box = $(id);
+    box.scrollTop += step * Math.round(box.clientHeight * 0.9);
   }
 
   function ok() {
     if (st.focus === 'refresh') { pressRefresh(); return; }
-    if (st.focus === 'tabs') { setTab(st.tab === 'overview' ? 'log' : 'overview'); return; }
+    if (st.focus === 'tabs') { stepTab(st.tab === 'log' ? -2 : 1); return; }
+    if (st.tab === 'packages') {
+      links().forEach(function (l) { if (l.id === st.focus) openUrl(l.url); });
+      return;
+    }
     for (var i = 0; i < current.length; i++) {
       if (current[i].id === st.focus) { press(current[i]); return; }
     }
@@ -609,18 +809,18 @@
 
   function back() {
     if (st.confirm) { st.confirm = null; render(); return; }
-    if (st.tab === 'log') { setTab('overview'); return; }
+    if (st.tab !== 'overview') { setTab('overview'); return; }
     window.close();
   }
 
   document.addEventListener('keydown', function (e) {
     switch (e.keyCode) {
-      case 38: if (st.focus === 'log') logKey(-1); else move(-1); break;   // up
-      case 40: if (st.focus === 'log') logKey(1); else move(1); break;     // down
-      case 37: setTab('overview'); break;                                  // left
-      case 39: setTab('log'); break;                                       // right
-      case 33: if (st.tab === 'log') logPage(-1); break;                   // channel up / page up
-      case 34: if (st.tab === 'log') logPage(1); break;                    // channel down / page down
+      case 38: if (SCROLLERS[st.focus]) scrollKey(-1); else move(-1); break;   // up
+      case 40: if (SCROLLERS[st.focus]) scrollKey(1); else move(1); break;     // down
+      case 37: stepTab(-1); break;                                             // left
+      case 39: stepTab(1); break;                                              // right
+      case 33: pageKey(-1); break;                                             // channel up / page up
+      case 34: pageKey(1); break;                                              // channel down / page down
       case 13: ok(); break;                                                // OK
       case 461: case 27: case 8: back(); break;                            // Back, Esc, Backspace
       default: return;
@@ -631,6 +831,7 @@
   $('refresh').addEventListener('click', function () { st.focus = 'refresh'; st.moved = true; pressRefresh(); });
   $('refresh').addEventListener('mouseenter', function () { if (st.focus !== 'refresh') focusTo('refresh'); });
   $('log').addEventListener('mouseenter', function () { if (st.focus !== 'log') focusTo('log'); });
+  $('pkglist').addEventListener('mouseenter', function () { if (st.focus !== 'pkglist') focusTo('pkglist'); });
 
   render();
   refresh();

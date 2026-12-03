@@ -6,7 +6,7 @@ The ipk ships only this project's own files: the app (HTML, JavaScript, CSS, ico
 
 | Component | Licence | Where |
 |---|---|---|
-| [Entware](https://github.com/Entware/Entware): the installer `generic.sh`, opkg and the packages from `bin.entware.net` | The Entware build system: GPL-2.0-only (its `COPYING`; Entware is based on OpenWrt). Each package has its own licence, given in the `License:` field of the package index (for example GPL-3.0-or-later, BSD-3-Clause). | **Not in the ipk.** Downloaded on the TV when you press Install, from Entware's own servers. |
+| [Entware](https://github.com/Entware/Entware): the installer `generic.sh`, opkg and the packages from `bin.entware.net`. The Packages tab quotes Entware's own one-line description (from its repository and [entware.net](https://entware.net/)) and links to its site, package list and wiki | The Entware build system: GPL-2.0-only (its `COPYING`; Entware is based on OpenWrt). Each package has its own licence, given in the `License:` field of the package index (for example GPL-3.0-or-later, BSD-3-Clause). | **Not in the ipk.** Downloaded on the TV when you press Install, from Entware's own servers. |
 | `tests/fixtures/opt-profile`: a verbatim copy of `/opt/etc/profile` from the Entware package `entware-opt` 227000-3 | GPL-2.0-only (Entware) | In the repository, for the tests only. Not in the ipk. |
 | `tests/fixtures/Packages`: an excerpt of Entware's `armv7sf-k3.2` package index (the metadata of 20 packages) | Entware's data. Each record names its package's licence. | In the repository, for the tests only. Not in the ipk. |
 | [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel): its `exec` method runs the script as root | MIT | Not in the ipk. Called on the TV. |
