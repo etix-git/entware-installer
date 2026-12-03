@@ -120,7 +120,7 @@ tv-close: | $(STAMPS)/image ## close the app
 	$(need_tv)
 	$(RUN) sh tools/tv.sh close
 
-tv-uninstall: | $(STAMPS)/image ## remove the app (its init.d link tidies up at the next boot)
+tv-uninstall: | $(STAMPS)/image ## remove the app (Entware keeps running)
 	$(need_tv)
 	$(RUN) sh tools/tv.sh uninstall
 

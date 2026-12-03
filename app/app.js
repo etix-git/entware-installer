@@ -70,6 +70,8 @@
     remove: 'Remove from this TV',
     removeSub: 'Stops Entware and removes the boot script and the shell block. Entware\'s files stay '
       + 'in /media/entware.',
+    removeNote: 'Uninstalling the app keeps Entware installed and running. To remove Entware, use a '
+      + 'button here first.',
     purge: 'Remove Entware completely',
     purgeSub: 'Also deletes /media/entware, with every package installed.',
     confirm: 'Press OK again to confirm',
@@ -583,6 +585,7 @@
         row.appendChild(el('p', 'desc', b.sub));
         rsec.appendChild(row);
       });
+      rsec.appendChild(el('p', 'foot', t('removeNote')));
     }
   }
 

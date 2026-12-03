@@ -82,18 +82,19 @@ Two files of yours are kept: `/home/root/.profile.entware-bak` (your `.profile` 
 
 ### Remove the app
 
-If you uninstall the app from Homebrew Channel, Entware's files are **kept**. At the next boot the init script finds the app gone. It then:
+You can uninstall the app from Homebrew Channel and keep using Entware: nothing breaks. The boot script lives outside the app, in `/media/developer/apps/var/lib/webos.entware.installer/`. Without the app it still mounts `/opt` and starts Entware's services at every boot, and the `.profile` block still adds Entware to the shell.
 
-- removes its boot link, the `.profile` block and its folder;
-- leaves `/opt` unmounted.
+To remove Entware later, do one of these:
 
-`/media/entware` stays on the TV. Install the app again to use it, or delete it over ssh. After that reboot nothing is mounted, so this is enough:
+- use **Remove Entware completely** before you uninstall the app;
+- install the app again and use the button;
+- over ssh, run the script the app left behind:
 
 ```sh
-rm -rf /media/entware
+sh /media/developer/apps/var/lib/webos.entware.installer/entware-webos.sh uninstall --purge
 ```
 
-To remove everything in one go, use **Remove Entware completely** before uninstalling the app.
+If you delete `/media/entware` by hand, with the app already gone, the next boot removes the boot link, the `.profile` block and the script's folder.
 
 ## Over ssh
 

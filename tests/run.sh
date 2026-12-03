@@ -467,16 +467,40 @@ eq "boot: mounted" 1 "$(val "$(ew status)" mounted)"
 check "boot: rc.unslung started" contains "rc.unslung start" "$FAKE_RC_LOG"
 check "boot: log written" contains "boot" "$R/tmp/entware-webos-boot.log"
 
+# The app removed, Entware still there: Entware keeps running, everything of ours stays.
 new_tv boot-gone
 install_wait > /dev/null
 ew stop > /dev/null
+: > "$FAKE_RC_LOG"
 rm -rf "$A"
 boot_wait
-check "gone: link removed" test ! -e "$LINK"
-check "gone: block removed" sh -c "! grep -q entware-webos '$PROFILE'"
-check "gone: our folder removed" test ! -e "$D"
-check "gone: not mounted" test ! -s "$FAKE_MOUNTS"
-check "gone: Entware kept" test -x "$R/media/entware/opt/bin/opkg"
+check "app gone: link kept" test -L "$LINK"
+check "app gone: block kept" contains "# >>> entware-webos >>>" "$PROFILE"
+check "app gone: our folder kept" test -f "$D/entware-webos.sh"
+check "app gone: mounted" test -s "$FAKE_MOUNTS"
+check "app gone: rc.unslung started" contains "rc.unslung start" "$FAKE_RC_LOG"
+check "app gone: journal says so" journal "the app is not installed; this boot script keeps Entware running"
+check "app gone: Entware kept" test -x "$R/media/entware/opt/bin/opkg"
+
+# Removed over ssh afterwards, with the copy that outlived the app.
+s=$($SH "$D/entware-webos.sh" uninstall --purge)
+eq "copy, --purge: result" uninstalled "$(val "$s" result)"
+check "copy, --purge: link gone" test ! -e "$LINK"
+check "copy, --purge: block gone" sh -c "! grep -q entware-webos '$PROFILE'"
+check "copy, --purge: our folder gone" test ! -e "$D"
+check "copy, --purge: Entware gone" test ! -e "$R/media/entware"
+check "copy, --purge: not mounted" test ! -s "$FAKE_MOUNTS"
+
+# Neither the app nor Entware: the link tidies itself away.
+new_tv boot-all-gone
+install_wait > /dev/null
+ew stop > /dev/null
+rm -rf "$A" "$R/media/entware"
+boot_wait
+check "all gone: link removed" test ! -e "$LINK"
+check "all gone: block removed" sh -c "! grep -q entware-webos '$PROFILE'"
+check "all gone: our folder removed" test ! -e "$D"
+check "all gone: journal says so" journal "neither webos.entware.installer nor Entware is here any more"
 
 new_tv boot-no-apps
 install_wait > /dev/null
@@ -486,20 +510,23 @@ boot_wait
 check "apps folder missing: link kept" test -L "$LINK"
 check "apps folder missing: mounted" test -s "$FAKE_MOUNTS"
 
+# The wait in app_gone matters only without Entware (with it, the app's absence changes nothing).
 new_tv boot-update
 install_wait > /dev/null
 ew stop > /dev/null
+mv "$R/media/entware" "$R/media/entware.away"
 mv "$A/appinfo.json" "$WORK/appinfo.json"
 export FAKE_SLEEP_HOOK="cp '$WORK/appinfo.json' '$A/appinfo.json'"
 boot_wait
 unset FAKE_SLEEP_HOOK
 check "app back during the wait: link kept" test -L "$LINK"
 check "app back during the wait: folder kept" test -f "$D/settings"
-check "app back during the wait: mounted" test -s "$FAKE_MOUNTS"
+check "app back during the wait: block kept" contains "# >>> entware-webos >>>" "$PROFILE"
 
 new_tv boot-twice
 install_wait > /dev/null
 ew stop > /dev/null
+rm -rf "$R/media/entware"
 rm -f "$A/appinfo.json"
 export FAKE_SLEEP_REAL=2
 $SH "$LINK" > /dev/null 2>&1

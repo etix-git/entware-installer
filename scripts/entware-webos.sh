@@ -20,9 +20,9 @@
 #   $DATA_DIR/<app-id>/        everything of ours: this script's copy, profile.sh, motd.sh, settings
 #   $INIT_D_DIR/00_<id>         symlink to the copy; Homebrew Channel runs it at boot
 #   <root>/opt                 Entware itself (settings: root=/media/entware), bind-mounted on /opt
-# The copy lives outside the app's folder so that it outlives an uninstall of the app and can tidy
-# up after it: at boot it finds the app gone and removes the link, the ~/.profile block and itself.
-# Entware's data stays.
+# The copy lives outside the app's folder so that it outlives an uninstall of the app: Entware keeps
+# being mounted and started at boot, and the ~/.profile block stays, with the app gone. Only when
+# both the app and Entware are gone does the copy remove the link, the block and itself.
 #
 # Every command prints "ew=1" first: the app tells our answer from a shell that never ran us.
 # Overrides, for the tests: EW_PREFIX (a fake root), APPS, INIT_D_DIR, DATA_DIR, OPT, HOME_PROFILE,
@@ -652,8 +652,7 @@ app_gone() {
 }
 
 cleanup() {
-    jot "$APP_ID is not installed any more: removing the boot link, the ~/.profile block and $D"
-    jot "Entware's files stay in $(root_dir)"
+    jot "neither $APP_ID nor Entware is here any more: removing the boot link, the ~/.profile block and $D"
     rm -f "$LINK" && jot "removed the boot link $LINK"
     profile_remove
     remove_files
@@ -675,8 +674,14 @@ run_boot() {
     IN_JOB=1
     echo "== entware-webos $EW_VERSION: boot, $(date)"
     begin "boot"
-    if app_gone; then cleanup; return 0; fi
-    installed || { jot "no Entware in $(root_dir): nothing to start"; return 0; }
+    if ! installed; then
+        # Neither the app nor Entware: nothing left to keep, so the link tidies itself away.
+        if app_gone; then cleanup; return 0; fi
+        jot "no Entware in $(root_dir): nothing to start"
+        return 0
+    fi
+    [ -f "$APPS/$APP_ID/appinfo.json" ] ||
+        jot "the app is not installed; this boot script keeps Entware running (to remove it: sh $COPY uninstall --purge)"
     do_mount || return 1
     rc_unslung start
     jot "Entware started at boot"

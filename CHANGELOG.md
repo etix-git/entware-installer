@@ -29,7 +29,7 @@ First release.
   - unmounts `/opt`, lazily if it is still busy;
   - removes the integration and deletes `/media/entware`, only if that folder holds nothing but `opt/`.
 - **Remove from this TV** does the same but keeps Entware's files.
-- Removing the app keeps Entware's files. At the next boot the init script removes its link, the `.profile` block and its own folder.
+- Removing the app keeps Entware installed and running: the boot script and the `.profile` block live outside the app. Over ssh, the script the app left behind removes Entware (`uninstall --purge`). If Entware is deleted by hand, the next boot removes the link, the block and the script's folder.
 
 **Replaces the hand-made setup**
 - Replaces the old PATH/alias lines in `.profile` and the old `init.d/00_entware`.
