@@ -1,0 +1,6 @@
+#!/bin/sh
+# Test stub: "mount -o bind SRC DST" turns the empty DST into a symlink to SRC and notes it.
+[ "$1 $2" = "-o bind" ] || { echo "mount stub: only -o bind" >&2; exit 1; }
+src=$3 dst=$4
+rmdir "$dst" 2>/dev/null || { echo "mount stub: $dst is not an empty directory" >&2; exit 1; }
+ln -s "$src" "$dst" && echo "$dst" >> "$FAKE_MOUNTS"

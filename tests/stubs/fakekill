@@ -1,0 +1,9 @@
+#!/bin/sh
+# Test stub for kill (EW_KILL): notes "<signal> <pid>" in FAKE_KILL_LOG and ends the fake process
+# (removes $PROC_DIR/<pid>), except on TERM for the PIDs in FAKE_KILL_STUBBORN.
+sig=${1#-}; shift
+for pid in "$@"; do
+    echo "$sig $pid" >> "$FAKE_KILL_LOG"
+    case " ${FAKE_KILL_STUBBORN:-} " in *" $pid "*) [ "$sig" = TERM ] && continue ;; esac
+    rm -rf "${PROC_DIR:?}/$pid"
+done

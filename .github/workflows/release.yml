@@ -1,0 +1,25 @@
+name: Release
+
+# A tag v<version> builds the ipk and publishes it as a GitHub release. The tag must match VERSION.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag matches VERSION
+        run: test "${GITHUB_REF_NAME#v}" = "$(cat VERSION)"
+      - name: Lint, tests, ipk
+        run: make check
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="$(cat VERSION)" '$0 ~ "^## " v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" dist/*.ipk --title "$GITHUB_REF_NAME" --notes "$notes"

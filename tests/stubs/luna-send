@@ -1,0 +1,3 @@
+#!/bin/sh
+# Test stub: notes its arguments in FAKE_LUNA_LOG, one call per line.
+echo "$*" >> "${FAKE_LUNA_LOG:-/dev/null}"

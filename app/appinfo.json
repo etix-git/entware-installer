@@ -1,0 +1,15 @@
+{
+  "id": "webos.entware.installer",
+  "version": "@VERSION@",
+  "vendor": "entware-installer contributors",
+  "type": "web",
+  "main": "index.html",
+  "title": "Entware Installer",
+  "appDescription": "Installs Entware on a rooted TV and keeps it mounted",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#16222b",
+  "resolution": "1920x1080",
+  "splashBackground": "splash.png",
+  "disableBackHistoryAPI": true
+}
