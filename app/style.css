@@ -7,7 +7,7 @@ html, body {
   height: 100%;
   background: #1a1512;
   color: #ece6e1;
-  font-family: "LG Smart UI", "Museo Sans", "DejaVu Sans", sans-serif;
+  font-family: "LG Smart UI", "Museo Sans", sans-serif;
   font-size: 26px;
   overflow: hidden;
 }
@@ -225,7 +225,7 @@ html, body {
   margin: 0;
   padding: 22px 28px;
   overflow-y: auto;
-  font-family: "DejaVu Sans Mono", monospace;
+  font-family: monospace;
   font-size: 20px;
   line-height: 1.4;
   color: #d9d0c8;

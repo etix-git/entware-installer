@@ -1,10 +1,9 @@
 """Draws app/icon.png (80 px) and app/largeIcon.png (130 px): a package box in front of a console
-window. Runs in the build container (make icons); the PNGs are committed.
+window. Only plain shapes, no fonts. Runs in the build container (make icons); the PNGs are
+committed.
 Usage: python3 icons.py <out dir> [size ...]   (extra sizes go to icon-<size>.png, for a closer look)"""
 import sys
-from PIL import Image, ImageDraw, ImageFont
-
-MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+from PIL import Image, ImageDraw
 
 CONSOLE = (16, 22, 28, 255)
 BAR = (44, 56, 68, 255)
@@ -39,10 +38,15 @@ def draw(size, out):
         cx = s // 7 + i * r * 3
         d.ellipse([cx - r, bar // 2 - r, cx + r, bar // 2 + r], fill=c)
 
-    # A prompt and two lines of output.
-    font = ImageFont.truetype(MONO, int(s * 0.22))
+    # A prompt, ">_" drawn as a chevron and a bar, and two lines of output.
     x0, y0 = s // 10, bar + s // 30
-    d.text((x0, y0), ">_", font=font, fill=PROMPT)
+    st = max(2, int(s * 0.03))          # stroke
+    top, gh, gw = y0 + s * 0.045, s * 0.10, s * 0.085
+    d.line([(x0 + st / 2, top), (x0 + gw, top + gh / 2), (x0 + st / 2, top + gh)],
+           fill=PROMPT, width=st, joint="curve")
+    ux = x0 + gw + s * 0.035
+    uy = top + gh + s * 0.02
+    d.rectangle([ux, uy, ux + s * 0.12, uy + st], fill=PROMPT)
     lh = s // 26
     for i, w in enumerate((0.36, 0.24)):
         y = y0 + int(s * 0.30) + i * lh * 2

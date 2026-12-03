@@ -2,13 +2,13 @@
 #   - ares-cli-rs (ares-package) builds the ipk
 #   - busybox and dash: the scripts' tests run under the shell the TV has and under a strict one
 #   - shellcheck for the scripts, node for a syntax check of the app's JavaScript
-#   - Pillow and DejaVu for the icons (make icons), ssh/sshpass for the TV
+#   - Pillow for the icons (make icons), ssh/sshpass for the TV
 FROM debian:bookworm-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         busybox dash procps shellcheck nodejs curl ca-certificates gzip \
-        python3 python3-pil fonts-dejavu-core openssh-client sshpass \
+        python3 python3-pil openssh-client sshpass \
     && rm -rf /var/lib/apt/lists/*
 
 # ares-cli-rs: ares-package builds the ipk.

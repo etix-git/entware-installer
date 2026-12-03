@@ -11,6 +11,5 @@ The ipk ships only this project's own files: the app (HTML, JavaScript, CSS, ico
 | `tests/fixtures/Packages`: an excerpt of Entware's `armv7sf-k3.2` package index (the metadata of 20 packages) | Entware's data. Each record names its package's licence. | In the repository, for the tests only. Not in the ipk. |
 | [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel): its `exec` method runs the script as root | MIT | Not in the ipk. Called on the TV. |
 | [ares-cli-rs](https://github.com/webosbrew/ares-cli-rs) (`ares-package`) | Apache-2.0 | Build tool. Not in the ipk. |
-| [DejaVu Sans Mono Bold](https://dejavu-fonts.github.io/): draws the `>_` prompt in `app/icon.png` and `app/largeIcon.png` | DejaVu Fonts licence (Bitstream Vera licence with DejaVu changes) | Used by `make icons`. The font is not in the ipk; the icons are rendered images. |
 
-The app names "DejaVu Sans" and "DejaVu Sans Mono" in its CSS as fallback fonts, after the TV's own. No font files are shipped.
+No fonts are used or shipped: the app uses the TV's own fonts, and `tools/icons.py` draws the icons from plain shapes.
