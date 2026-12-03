@@ -1,0 +1,4 @@
+#!/bin/sh
+# Test stub: "mountpoint -q DIR" from the mount stub's notes.
+[ "$1" = -q ] && shift
+grep -qxF "$1" "$FAKE_MOUNTS" 2>/dev/null

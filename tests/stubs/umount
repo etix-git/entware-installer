@@ -1,0 +1,15 @@
+#!/bin/sh
+# Test stub: undoes the mount stub. FAKE_UMOUNT_FAIL=1 = busy, unless -l (lazy) is given.
+# A file mount (an old opkg.conf bind) gets its system content back from <file>.system.
+lazy=0
+[ "$1" = -l ] && { lazy=1; shift; }
+[ "${FAKE_UMOUNT_FAIL:-0}" = 1 ] && [ $lazy = 0 ] && { echo "umount: $1: target is busy" >&2; exit 1; }
+grep -qxF "$1" "$FAKE_MOUNTS" 2>/dev/null || { echo "umount: $1: not mounted" >&2; exit 1; }
+if [ -L "$1" ]; then
+    rm -f "$1" && mkdir "$1"
+elif [ -f "$1.system" ]; then
+    cat "$1.system" > "$1"
+fi
+grep -vxF "$1" "$FAKE_MOUNTS" > "$FAKE_MOUNTS.n"; mv -f "$FAKE_MOUNTS.n" "$FAKE_MOUNTS"
+[ $lazy = 1 ] && echo "lazy $1" >> "$FAKE_MOUNTS.lazy"
+exit 0

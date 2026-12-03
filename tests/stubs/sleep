@@ -1,0 +1,5 @@
+#!/bin/sh
+# Test stub: no waiting, unless FAKE_SLEEP_REAL is set; FAKE_SLEEP_HOOK runs instead.
+[ -n "${FAKE_SLEEP_HOOK:-}" ] && sh -c "$FAKE_SLEEP_HOOK"
+[ -n "${FAKE_SLEEP_REAL:-}" ] && exec /bin/sleep "$FAKE_SLEEP_REAL"
+exit 0

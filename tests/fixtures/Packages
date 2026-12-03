@@ -1,0 +1,298 @@
+Package: entware-opt
+Version: 227000-3
+Depends: libc, libssp, librt, libpthread, libgcc, libstdcpp, libpthread, librt, entware-release, zoneinfo-asia, zoneinfo-europe, findutils, terminfo, locales, opkg, entware-upgrade
+Conflicts: opt-ndmsv2
+Provides: entware-opt-any
+Section: base
+Architecture: all
+Installed-Size: 30720
+Filename: entware-opt_227000-3_all.ipk
+Size: 3345
+SHA256sum: 72a889d2cc80d28e343055e8e2a0bb750662df9c7e905d7375c7f897af28028f
+Description: entware-opt is a metapackage to install Entware basic libraries and scripts.
+
+Package: entware-release
+Version: 2026.11-1
+Depends: libc, libssp, librt, libpthread
+Provides: entware-release-any
+Section: base
+Architecture: all
+Installed-Size: 10240
+Filename: entware-release_2026.11-1_all.ipk
+Size: 1232
+SHA256sum: 0faf7b377e59e4c4ae0740a04709f95737e809b44a654297527de2233c65116a
+Description: entware_release is a file in /opt/etc with entware info.
+
+Package: entware-upgrade
+Version: 1.0-1
+Depends: libc, libssp, librt, libpthread
+Provides: entware-upgrade-any
+Section: base
+Architecture: all
+Installed-Size: 10240
+Filename: entware-upgrade_1.0-1_all.ipk
+Size: 857
+SHA256sum: b5ad5359a2e9f49c8221d0e3f85ea8e27de6f3d9604b2cd2efd624e4158ad960
+Description: Helper package to upgrade Entware for future usage. Currently used to upgrade
+ armv7soft (2.3.36) to the new codebase.
+
+Package: findutils
+Version: 4.10.0-1
+Depends: libc, libssp, librt, libpthread
+Provides: findutils-any
+Alternatives: 300:/opt/bin/find:/opt/libexec/find-gnu, 300:/opt/bin/xargs:/opt/libexec/xargs-gnu
+License: GPL-3.0-or-later
+Section: utils
+URL: https://www.gnu.org/software/findutils/
+CPE-ID: cpe:/a:gnu:findutils
+Architecture: armv7-3.2
+Installed-Size: 317440
+Filename: findutils_4.10.0-1_armv7-3.2.ipk
+Size: 154145
+SHA256sum: c31772d285d19099c3255741f12f6627dfab9da675679aaf269bcd0fd7edae78
+Description: Replace busybox versions of findutils with full GNU versions.
+ This is normally not needed as busybox is smaller and provides
+ sufficient functionality, but some users may want or need
+ the full functionality of the GNU tools.
+ This package installs find and xargs utilities
+
+Package: grep
+Version: 3.12-2
+Depends: libc, libssp, librt, libpthread, libpcre2
+Provides: grep-any
+Alternatives: 300:/opt/bin/egrep:/opt/libexec/egrep-gnu, 300:/opt/bin/fgrep:/opt/libexec/fgrep-gnu, 300:/opt/bin/grep:/opt/libexec/grep-gnu
+License: GPL-3.0-or-later
+Section: utils
+URL: https://www.gnu.org/software/grep/
+CPE-ID: cpe:/a:gnu:grep
+Architecture: armv7-3.2
+Installed-Size: 204800
+Filename: grep_3.12-2_armv7-3.2.ipk
+Size: 105626
+SHA256sum: 9aa94492eb0c8216a5a17347beed95f35c3ddb718d102453413f243da97270ce
+Description: The grep command searches one or more input files for lines
+ containing a match to a specified pattern. By default, grep
+ prints the matching lines.
+
+Package: libc
+Version: 2.27-12
+Depends: libgcc
+Provides: libc-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: http://www.gnu.org/software/libc/
+Architecture: armv7-3.2
+Installed-Size: 2600960
+Filename: libc_2.27-12_armv7-3.2.ipk
+Size: 1238514
+SHA256sum: fed67de7772bca072c0debdb977385db0dc1ba7db62d3fd9c41fc78510a12657
+Description: C library
+
+Package: libgcc
+Version: 8.4.0-12
+Provides: libgcc-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: https://gcc.gnu.org/
+Architecture: armv7-3.2
+Installed-Size: 51200
+Filename: libgcc_8.4.0-12_armv7-3.2.ipk
+Size: 21600
+SHA256sum: 503a3269d8b6fccfca1b91826e4dd9d0ad57d2298a785393706bf16e957d9f59
+Description: GCC support library
+
+Package: libpcre2
+Version: 10.49-2
+Depends: libc, libssp, librt, libpthread
+Provides: libpcre2-any
+License: BSD-3-Clause
+Section: libs
+URL: https://www.pcre.org/
+CPE-ID: cpe:/a:pcre:pcre2
+Architecture: armv7-3.2
+Installed-Size: 634880
+Filename: libpcre2_10.49-2_armv7-3.2.ipk
+Size: 257456
+SHA256sum: 5d166606abd87c05cdc3d06354cac56a17d39ccb3bd0b6047b4b4bad40334095
+Description: A Perl Compatible Regular Expression library
+
+Package: libpthread
+Version: 2.27-12
+Depends: libgcc
+Provides: libpthread-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: http://www.gnu.org/software/libc/
+Architecture: armv7-3.2
+Installed-Size: 102400
+Filename: libpthread_2.27-12_armv7-3.2.ipk
+Size: 40379
+SHA256sum: c42aaf875142606e875b1826d3a368fc2b3f37266353beb389e8b9e0a10c3dca
+Description: POSIX thread library
+
+Package: librt
+Version: 2.27-12
+Depends: libpthread
+Provides: librt-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: http://www.gnu.org/software/libc/
+Architecture: armv7-3.2
+Installed-Size: 30720
+Filename: librt_2.27-12_armv7-3.2.ipk
+Size: 12301
+SHA256sum: 9fd87a9cae978ffa16d2bcce4a51692baa849c88f4c692f59dbdd8c53478b2ac
+Description: POSIX.1b RealTime extension library
+
+Package: libssp
+Version: 8.4.0-12
+Provides: libssp-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: https://gcc.gnu.org/
+Architecture: armv7-3.2
+Installed-Size: 20480
+Filename: libssp_8.4.0-12_armv7-3.2.ipk
+Size: 3725
+SHA256sum: 6d55786fdda315aaaddd13d11db816342fa6ab2bd094ae9b1521f8fceab1a1f3
+Description: GCC support library
+
+Package: libstdcpp
+Version: 8.4.0-12
+Provides: libstdcpp-any
+License: GPL-3.0-with-GCC-exception
+Section: libs
+URL: https://gcc.gnu.org/
+Architecture: armv7-3.2
+Installed-Size: 1044480
+Filename: libstdcpp_8.4.0-12_armv7-3.2.ipk
+Size: 336347
+SHA256sum: 92dc26f412b2224d338eea1c09f4cf842d589328f662c7b7868eaa2d74d9613e
+Description: GNU Standard C++ Library v3
+
+Package: locales
+Version: 2.27-9
+Depends: libc, libssp, librt, libpthread, grep
+Provides: locales-any
+Section: libs
+URL: http://gcc.gnu.org/
+Architecture: armv7-3.2
+Installed-Size: 1669120
+Filename: locales_2.27-9_armv7-3.2.ipk
+Size: 641425
+SHA256sum: 2014dc72ab968f0444c79e042149843c51ddf2bc5dc3851200186e573e3c98e7
+Description: locales support (independent of system lib)
+
+Package: mc
+Version: 4.8.33-1
+Depends: libc, libssp, librt, libpthread, glib2, libslang2, libmount, libe2p, libssh2, libiconv-full
+Provides: mc-any
+License: GPL-3.0-or-later
+Section: utils
+URL: https://midnight-commander.org
+CPE-ID: cpe:/a:midnight_commander:midnight_commander
+Architecture: armv7-3.2
+Installed-Size: 3993600
+Filename: mc_4.8.33-1_armv7-3.2.ipk
+Size: 1144440
+SHA256sum: 3a6c798077a0a4c86074e93f32fafcbb9b0ec2f65921672ed2d34ee7e0d63003
+Description: GNU Midnight Commander is a visual file manager.
+ It's a feature rich full-screen text mode application that allows you to copy,
+ move and delete files and whole directory trees, search for files and run commands in the subshell.
+ Internal viewer and editor are included as well.
+ 
+
+Package: nano
+Version: 9.3-3a
+Depends: libc, libssp, librt, libpthread, libncursesw
+Provides: nano-any, nano-plus
+License: GPL-3.0-or-later
+Section: utils
+URL: https://www.nano-editor.org/
+CPE-ID: cpe:/a:gnu:nano
+Architecture: armv7-3.2
+Installed-Size: 286720
+Filename: nano_9.3-3a_armv7-3.2.ipk
+Size: 139723
+SHA256sum: 259dc4dc7f8fb8fd96ce86557d4dea61a57df09e4a834e6451b276177fef6722
+Description: nano - Default features, larger than nano-tiny.
+ (multibuffer, help, nanorc, syntax highlighting (uci, ucode, shell))
+ Nano set as the default EDITOR in the shell profile.
+ 
+ Nano is a small and simple text editor for use on the terminal.
+ (linewise scrolling, no automatic line breaking).
+ Nano is an official GNU package.
+
+Package: opkg
+Version: 2025.11.05~80503d94-1
+Provides: opkg-any
+License: GPL-2.0
+Section: base
+URL: https://git.openwrt.org/project/opkg-lede.git
+Architecture: armv7-3.2
+Installed-Size: 757760
+Filename: opkg_2025.11.05~80503d94-1_armv7-3.2.ipk
+Size: 375097
+SHA256sum: af61f7cd3e6695551476984a282f6f83bef2c53265fc9751e359f5138b34ccf6
+Description: Lightweight package management system
+ opkg is the opkg Package Management System, for handling
+ installation and removal of packages on a system. It can
+ recursively follow dependencies and download all packages
+ necessary to install a particular package.
+ 
+ opkg knows how to install both .ipk and .deb packages.
+
+Package: terminfo
+Version: 6.6.20260801-4a
+Depends: libc, libssp, librt, libpthread
+Provides: terminfo-any
+License: MIT
+Section: libs
+URL: https://www.gnu.org/software/ncurses/
+CPE-ID: cpe:/a:gnu:ncurses
+Architecture: armv7-3.2
+Installed-Size: 61440
+Filename: terminfo_6.6.20260801-4a_armv7-3.2.ipk
+Size: 9977
+SHA256sum: 395bbad332690a7e9e258221119f34505048880e96027091a01a06b76bdc046e
+Description: Terminal Info Database (ncurses)
+
+Package: zoneinfo-asia
+Version: 2026e-1
+Depends: libc, libssp, librt, libpthread, zoneinfo-core
+Provides: zoneinfo-asia-any
+License: Unlicense
+Section: utils
+Architecture: armv7-3.2
+Installed-Size: 174080
+Filename: zoneinfo-asia_2026e-1_armv7-3.2.ipk
+Size: 31138
+SHA256sum: 425fbbd85b4204c17a5c9b3baf612acc043b8a08c9f9fe7803f7b0d3b11d4f1a
+Description: Zone Information (Asia)
+
+Package: zoneinfo-core
+Version: 2026e-1
+Depends: libc, libssp, librt, libpthread
+Provides: zoneinfo-core-any
+License: Unlicense
+Section: utils
+Architecture: armv7-3.2
+Installed-Size: 112640
+Filename: zoneinfo-core_2026e-1_armv7-3.2.ipk
+Size: 22970
+SHA256sum: 2d5526f6ebaafd72b939f5f71361eee2333e2e0bdcfc6fc083fae52cd138c82d
+Description: Zone Information (core)
+
+Package: zoneinfo-europe
+Version: 2026e-1
+Depends: libc, libssp, librt, libpthread, zoneinfo-core
+Provides: zoneinfo-europe-any
+License: Unlicense
+Section: utils
+Architecture: armv7-3.2
+Installed-Size: 215040
+Filename: zoneinfo-europe_2026e-1_armv7-3.2.ipk
+Size: 22101
+SHA256sum: c16873a0919f88175e39219a94d22e113295db3408c4711beb9a2b6f4600c11a
+Description: Zone Information (Europe)
+

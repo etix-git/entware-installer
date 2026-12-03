@@ -1,0 +1,7 @@
+#!/bin/sh
+# Test stub: "df -Pk DIR" with FAKE_DF_FREE KB available.
+[ "$1" = -Pk ] || exit 1
+[ -d "$2" ] || { echo "df: $2: No such file or directory" >&2; exit 1; }
+echo "Filesystem     1024-blocks      Used Available Capacity Mounted on"
+echo "/dev/fake          9999999   1000000 ${FAKE_DF_FREE:-999999} 10% $2"
+echo "$2" > "$FAKE_DF_ASKED"
