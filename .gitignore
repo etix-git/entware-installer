@@ -1,0 +1,17 @@
+# Build output (make clean / distclean)
+/build/
+/dist/
+
+# Local notes and secrets
+TOKEN.tmp
+data.txt
+
+# misc
+.DS_Store
+*.log
+
+# Editors and assistants
+.vscode
+.idea
+.claude
+CLAUDE.md
