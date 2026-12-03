@@ -10,5 +10,6 @@
   "largeIcon": "largeIcon.png",
   "iconColor": "#16222b",
   "resolution": "1920x1080",
+  "splashBackground": "splash.png",
   "disableBackHistoryAPI": true
 }

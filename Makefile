@@ -80,7 +80,7 @@ test: | $(STAMPS)/image ## the scripts' tests on a fake TV, under busybox sh and
 ipk: | $(STAMPS)/image ## the package -> dist/
 	$(RUN) sh tools/package.sh $(VERSION)
 
-icons: | $(STAMPS)/image ## re-draw app/icon.png and app/largeIcon.png
+icons: | $(STAMPS)/image ## re-draw app/icon.png, app/largeIcon.png and app/splash.png
 	$(RUN) python3 tools/icons.py app
 
 # --- TV ----------------------------------------------------------------------------------------

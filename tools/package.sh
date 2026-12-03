@@ -11,7 +11,7 @@ STAGE=$ROOT/build/pkg/$APP_ID
 
 rm -rf "$ROOT/build/pkg"
 mkdir -p "$STAGE/scripts" "$ROOT/dist"
-for f in index.html app.js style.css icon.png largeIcon.png; do
+for f in index.html app.js style.css icon.png largeIcon.png splash.png; do
     install -m 644 "$ROOT/app/$f" "$STAGE/$f"
 done
 sed "s/@VERSION@/$VERSION/" "$ROOT/app/appinfo.json" > "$STAGE/appinfo.json"

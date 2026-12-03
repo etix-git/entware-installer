@@ -1,5 +1,6 @@
 """Draws app/icon.png (80 px) and app/largeIcon.png (130 px): a package box in front of a console
-window. Only plain shapes, no fonts. Runs in the build container (make icons); the PNGs are
+window; and app/splash.png (1920x1080): the same logo in the middle of a black screen. Only plain
+shapes, no fonts. Runs in the build container (make icons); the PNGs are
 committed.
 Usage: python3 icons.py <out dir> [size ...]   (extra sizes go to icon-<size>.png, for a closer look)"""
 import sys
@@ -22,7 +23,7 @@ def lerp(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def draw(size, out):
+def logo(size):
     s = size * 4  # drawn large, scaled down for smooth edges
     img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -72,10 +73,18 @@ def draw(size, out):
     d.line([left, front, right], fill=EDGE, width=ew, joint="curve")
     d.line([front, bottom], fill=EDGE, width=ew)
 
-    img.resize((size, size), Image.LANCZOS).save(out)
+    return img.resize((size, size), Image.LANCZOS)
 
 
-draw(80, sys.argv[1] + "/icon.png")
-draw(130, sys.argv[1] + "/largeIcon.png")
+def splash(out, w=1920, h=1080, size=360):
+    img = Image.new("RGB", (w, h), (0, 0, 0))
+    mark = logo(size)
+    img.paste(mark, ((w - size) // 2, (h - size) // 2), mark)
+    img.save(out, optimize=True)
+
+
+logo(80).save(sys.argv[1] + "/icon.png")
+logo(130).save(sys.argv[1] + "/largeIcon.png")
+splash(sys.argv[1] + "/splash.png")
 for extra in sys.argv[2:]:
-    draw(int(extra), "%s/icon-%s.png" % (sys.argv[1], extra))
+    logo(int(extra)).save("%s/icon-%s.png" % (sys.argv[1], extra))
